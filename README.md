@@ -1,48 +1,69 @@
 # Club Photo Tain-Tournon
 
-Site officiel du Club Photo Tain-Tournon. Généré avec [Angular CLI](https://github.com/angular/angular-cli) version 21.2.14.
+Official website of the **Club Photo Tain-Tournon**, a French amateur photography club. It covers both the public showcase and the members' area.
 
-## Development server
+🌐 **Live:** [www.clubphototournontain.fr](https://www.clubphototournontain.fr/)
 
-To start a local development server, run:
+> **About this project:** I built and maintain this site as a volunteer for the club. It was developed with substantial AI assistance (Claude Code). My role covered the product decisions, architecture, security rules, cost and GDPR trade-offs, CI/CD, and the review and testing of every change.
+
+---
+
+## Features
+
+**Public site**
+- Home page with a hero photo (fixed, or the winning photo of the monthly theme), club news, calendar, and galleries
+- Member gallery with public or members-only profile visibility
+- Static content pages (club presentation, contact, legal notice) editable from the admin panel
+
+**Members' area**
+- **Monthly themes** with photo submission and a voting period
+- **Challenges, outings, workshops, exhibitions, and "OneShot" events**, with per-member photo limits
+- Personal portfolio, comments and likes (with replies), and notifications for new photos
+
+**Administration**
+- Dashboard to manage members, events, content, and site configuration
+- Storage maintenance: re-encoding of oversized photos and recalculation of denormalized counters
+
+## Tech stack
+
+| Area | Technologies |
+|---|---|
+| Front-end | Angular 22 (standalone components), TypeScript, RxJS, Angular Material, PrimeNG |
+| Back-end (BaaS) | Firebase Authentication, Cloud Firestore, Cloud Storage, Firebase Hosting |
+| Security | Firestore and Storage security rules (role-based: visitor / member / admin) |
+| CI/CD | GitHub Actions: `develop` → DEV, `master` → PROD |
+| Testing | Vitest |
+
+## Design highlights
+
+- **Cost-aware data access.** The site has no live listeners except on the portfolio. It refreshes local state after each write, caches photos, and keeps denormalized counters (`photoCount`, `nbInscrits`, …) to keep Firestore reads within the free quota.
+- **Client-side image processing.** Photos are compressed and converted to WebP in the browser before upload, and downscaled from 4K to 2K if they are still too large. A size limit is enforced on uploads.
+- **GDPR.** Member emails live in a separate `users_private` collection that only the owner and admins can read, while public profiles stay in `users`. Before uploading a photo that contains a GPS location in its EXIF data, the member is asked whether to keep or remove it.
+- **No secrets in the repository.** Environment files are generated at build time from GitHub Secrets (`set-env.js`).
+- **Refactoring.** Comment handling for 5 event types was consolidated into a single reusable `CommentaireService`, which is covered by unit tests.
+
+See [CHANGELOG.md](CHANGELOG.md) for the detailed history of changes.
+
+---
+
+## Local development
 
 ```bash
-ng serve
+npm install
+npm start        # ng serve → http://localhost:4200/
+npm test         # vitest run
+npm run build    # production build in dist/
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Environment files are required. See [Configure environment files](#2-configure-environment-files) below.
 
 ## Deploying to Firebase Hosting
 
-> **License notice** — This project is proprietary software (see [LICENSE](LICENSE)).
+> **License notice:** this project is proprietary software (see [LICENSE](LICENSE)).
 > Reusing or deploying it requires prior written permission from the author.
 > To request permission: pralong.yves@gmail.com
 
-The instructions below are provided for reference, for anyone who has obtained permission to deploy their own instance.
+The instructions below are for reference only, for anyone who has obtained permission to deploy their own instance.
 
 ### Prerequisites
 
@@ -59,7 +80,7 @@ The instructions below are provided for reference, for anyone who has obtained p
    - **Storage** → start in production mode
    - **Hosting** → register a web app and note the SDK config values
 
-> **Billing notice** — Firebase Storage requires the **Blaze (pay-as-you-go)** plan; Firebase will prompt you to upgrade when you enable it. The free quota is generous and this app is designed to minimize reads and storage costs (local refresh after mutations, no live listeners except portfolio, photo sizes tracked to avoid redundant fetches), so charges for a small club should remain negligible.
+> **Billing notice:** Firebase Storage requires the **Blaze (pay-as-you-go)** plan, and Firebase will prompt you to upgrade when you enable it. The free quota is generous and this app is designed to keep reads and storage low, so charges for a small club should remain negligible.
 
 ### 2. Configure environment files
 
@@ -126,9 +147,9 @@ Sign up through the app's login page, then manually set `role: "admin"` on your 
 
 ---
 
-## CI/CD Pipeline (GitHub Actions)
+## CI/CD pipeline (GitHub Actions)
 
-The project includes two GitHub Actions workflows that build and deploy automatically on every push.
+Two GitHub Actions workflows build and deploy the site automatically on every push.
 
 | Branch | Workflow | Target |
 |---|---|---|
@@ -137,11 +158,16 @@ The project includes two GitHub Actions workflows that build and deploy automati
 
 ### How it works
 
-1. On push, the workflow installs dependencies, runs `node set-env.js` to generate the Angular environment files from GitHub Secrets (so no secrets are committed to the repo), builds the app, then deploys to Firebase Hosting using a service account.
+On push, the workflow:
+
+1. installs the dependencies;
+2. runs `node set-env.js` to generate the Angular environment files from GitHub Secrets, so no secrets are committed;
+3. builds the app;
+4. deploys to Firebase Hosting using a service account.
 
 ### Setting up the secrets
 
-In your GitHub repository go to **Settings → Secrets and variables → Actions** and add the following secrets:
+In your GitHub repository, go to **Settings → Secrets and variables → Actions** and add the following secrets:
 
 | Secret | Description |
 |---|---|
@@ -149,8 +175,8 @@ In your GitHub repository go to **Settings → Secrets and variables → Actions
 | `FIREBASE_AUTH_DOMAIN` | e.g. `your-project.firebaseapp.com` |
 | `FIREBASE_PROJECT_ID` | Firebase project ID |
 | `FIREBASE_STORAGE_BUCKET` | e.g. `your-project.firebasestorage.app` |
-| `FIREBASE_MESSAGING_SENDER_ID` | Sender ID from Firebase console |
-| `FIREBASE_APP_ID` | App ID from Firebase console |
+| `FIREBASE_MESSAGING_SENDER_ID` | Sender ID from the Firebase console |
+| `FIREBASE_APP_ID` | App ID from the Firebase console |
 | `FIREBASE_MEASUREMENT_ID` | Analytics measurement ID (optional) |
 | `FIREBASE_SERVICE_ACCOUNT_CLUBPHOTOPJ` | Service account JSON (see below) |
 
@@ -159,9 +185,9 @@ For the PROD workflow, duplicate the secrets above with a `_PROD` suffix and add
 ### Generating a service account
 
 1. Firebase Console → **Project settings → Service accounts**
-2. Click **Generate new private key** → download the JSON file
+2. Click **Generate new private key** and download the JSON file
 3. Paste the entire JSON content as the `FIREBASE_SERVICE_ACCOUNT_*` secret value
 
-## Additional Resources
+---
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+© 2026 Yves Pralong. All rights reserved.
