@@ -98,3 +98,4 @@ src/environments/environment.prod.ts
 /scripts/wizard-migrate-email.ps1
 /scripts/clubphotopj-firebase-adminsdk-test.json
 /scripts/clubphototaintournon-prod-firebase-adminsdk-prod.json
+/scripts/fix-cache-user-photos.js
