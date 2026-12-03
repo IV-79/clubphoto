@@ -2,6 +2,14 @@
 
 ---
 
+## Atelier groupes — visibilité photos restreinte pendant soumissions (2026-12-03)
+
+- En mode groupes, les photos ne sont visibles que par les membres du groupe tant que les soumissions sont ouvertes.
+- Les admins et organisateurs sont soumis à la même règle : ils ne voient que leur propre groupe jusqu'à la clôture.
+- Une fois les soumissions clôturées (date ou fermeture manuelle), tous les groupes deviennent visibles par tous.
+
+---
+
 ## RGPD — Migration email vers users_private (2026-11-25)
 
 - L'email n'est plus stocké dans `users/{uid}` (collection publiquement lisible).

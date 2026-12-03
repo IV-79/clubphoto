@@ -235,7 +235,7 @@ export class SortieDetail {
   }
 
   arePhotosVisible(groupeId: string): boolean {
-    if (this.estTermine() || this.canManage()) return true;
+    if (this.estTermine()) return true;
     return this.monGroupe()?.id === groupeId;
   }
 
