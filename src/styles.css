@@ -3,6 +3,18 @@
 @import '@fontsource/roboto/500.css';
 @import 'material-icons/iconfont/material-icons.css';
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* ── Tokens light (défaut) ── */
 :root {
   /* Palette sémantique — auto-switch light ↔ dark via html[data-theme="dark"] */
